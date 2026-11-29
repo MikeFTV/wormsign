@@ -22,7 +22,7 @@ export const LARGE_SCRIPT_BYTES = 500_000;
 export const BACKDATED_DAYS = 30;
 const MILLISECONDS_PER_DAY = 86_400_000;
 const SCRIPT_EXTENSION = /\.(?:c|m)?js$/u;
-const INVISIBLE_CHARACTERS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+const INVISIBLE_CHARACTERS = /[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]|[\u{E0000}-\u{E007F}]/u;
 /** The files that an agent reads as instructions from the repository owner. */
 export const INSTRUCTION_FILES = new Set([
     "CLAUDE.md",
