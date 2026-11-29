@@ -1,7 +1,7 @@
 import type { Dirent } from "node:fs";
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
-import { HOOK_FILES, INSTRUCTION_FILES, MCP_FILES, MCP_TOML_FILES, TASKS_FILE } from "./rules.js";
+import { HOOK_FILES, INSTRUCTION_FILES, isInstructionFile, MCP_FILES, MCP_TOML_FILES, TASKS_FILE } from "./rules.js";
 import { checkFileText, createUnreadFileFinding } from "./scanner.js";
 import type { Finding } from "./types.js";
 
@@ -11,8 +11,8 @@ export const LOCAL_BRANCH = "working tree";
 /** The largest file read, so that a huge file planted in the folder cannot exhaust the memory. */
 export const LARGEST_LOCAL_FILE_BYTES = 1_000_000;
 
-/** The folder where Cursor reads its rule files. */
-const CURSOR_RULES_FOLDER = ".cursor/rules";
+/** The folders where Cursor, Claude Code and Copilot read their rule files. */
+const RULE_FOLDERS = [".cursor/rules", ".claude/rules", ".github/instructions"];
 
 /** Lists the paths, relative to the folder, of every agent configuration and instruction file that the rules read. */
 function listFixedPaths(): string[] {
@@ -46,17 +46,19 @@ async function findOversizedFileSize(fullPath: string): Promise<number | undefin
   return isOversized ? information.size : undefined;
 }
 
-/** How many folders deep below .cursor/rules the walk goes, so that a planted tree cannot keep it busy. */
+/** How many folders deep below a rules folder the walk goes, so that a planted tree cannot keep it busy. */
 export const DEEPEST_RULE_FOLDER = 8;
 
-/** How many entries of .cursor/rules the walk reads at most. */
+/** How many entries of each rules folder the walk reads at most. */
 export const MOST_RULE_ENTRIES = 1000;
 
-/** Lists the Cursor rule files of the folder, in the rules folder and in the folders below it, never through a link. */
-async function listCursorRulePaths(folder: string): Promise<string[]> {
+/** Lists the rule files of the folder, in each rules folder and in the folders below it, never through a link. */
+async function listRulePaths(folder: string): Promise<string[]> {
   const found: string[] = [];
-  await walkRuleFolder(folder, CURSOR_RULES_FOLDER, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
-  return found;
+  for (const ruleFolder of RULE_FOLDERS) {
+    await walkRuleFolder(folder, ruleFolder, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
+  }
+  return found.filter(isInstructionFile);
 }
 
 /** The files found so far below the rules folder, and how many more entries may be read. */
@@ -114,8 +116,8 @@ function returnUndefined(): undefined {
  */
 export async function scanDirectory(folder: string): Promise<Finding[]> {
   const absoluteFolder = await checkFolder(folder);
-  const cursorRulePaths = await listCursorRulePaths(absoluteFolder);
-  const paths = [...listFixedPaths(), ...cursorRulePaths];
+  const rulePaths = await listRulePaths(absoluteFolder);
+  const paths = [...listFixedPaths(), ...rulePaths];
   const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
   const findings: Finding[] = [];
   for (const path of paths) {

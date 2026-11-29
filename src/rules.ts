@@ -40,6 +40,8 @@ const INVISIBLE_CHARACTERS = /[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE
 /** The files that an agent reads as instructions from the repository owner. */
 export const INSTRUCTION_FILES = new Set([
   "CLAUDE.md",
+  "CLAUDE.local.md",
+  ".claude/CLAUDE.md",
   "AGENTS.md",
   "AGENT.md",
   "GEMINI.md",
@@ -61,10 +63,12 @@ export const MCP_TOML_FILES = new Set([".codex/config.toml"]);
 /** The file where VS Code and its forks read tasks. */
 export const TASKS_FILE = ".vscode/tasks.json";
 
-/** Tells whether a path is an instruction file, at the root or as a Cursor rule. */
+/** Tells whether a path is an instruction file: at the root, in `.claude/`, or as a Cursor, Claude or Copilot rule. */
 export function isInstructionFile(path: string): boolean {
   const isCursorRule = path.startsWith(".cursor/rules/");
-  return INSTRUCTION_FILES.has(path) || isCursorRule;
+  const isClaudeRule = path.startsWith(".claude/rules/") && path.endsWith(".md");
+  const isCopilotRule = path.startsWith(".github/instructions/") && path.endsWith(".instructions.md");
+  return INSTRUCTION_FILES.has(path) || isCursorRule || isClaudeRule || isCopilotRule;
 }
 
 /** Returns the index after the string that opens at the given quote, or the end of the text when it never closes. */
