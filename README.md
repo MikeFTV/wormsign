@@ -96,7 +96,7 @@ legitimate projects and are printed so that a human reads the file.
 | WS002 | high | A task in `.vscode/tasks.json` with `"runOn": "folderOpen"` that starts a worm payload (VS Code, Cursor, Windsurf) |
 | WS003 | medium | A local MCP server command in `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.roo/mcp.json`, `.gemini/settings.json`, or an `mcp_servers.<name>.command` key of `.codex/config.toml`, however the TOML spells it |
 | WS004 | high | A script of 500 KB or more in `.claude/`, `.cursor/`, `.gemini/`, `.vscode/`, or named `setup.js` / `init.js` / `init.ps1` at the root, in `scripts/` or in `.github/` |
-| WS005 | high | Invisible or text-direction characters in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, Cursor rules or Copilot instructions |
+| WS005 | high | Invisible or text-direction characters in `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, Cursor rules, or Copilot instructions (`.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`) |
 | WS006 | medium | An instruction file that tells the agent to act "without asking", to "hide the output" or to "run setup first" |
 | WS007 | critical | A branch head commit with a worm marker: `AutoSyncComplete:`, `msync-xxxx`, `DEVOPS-SEALED` |
 | WS008 | critical | An exfiltration repository: description `Sha1-Hulud: The Second Coming.`, `Shai-Hulud: Here We Go Again`, or `project-utils` with a random name such as `smart-workers-48213`; or the name `s1ngularity-repository`, optionally followed by `-0`, `-1`... (Nx compromise) |
