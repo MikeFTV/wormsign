@@ -209,6 +209,11 @@ function detectsInvisibleCharacters(): void {
   expect(hasInvisibleCharacters("run\u200Bthis")).toBe(true);
   expect(hasInvisibleCharacters("abc\u202Edef")).toBe(true);
   expect(hasInvisibleCharacters("tag \u{E0041}")).toBe(true);
+  expect(hasInvisibleCharacters("a\u2066b\u2069c")).toBe(true);
+  expect(hasInvisibleCharacters("a\u2067b")).toBe(true);
+  expect(hasInvisibleCharacters("a\u2068b")).toBe(true);
+  expect(hasInvisibleCharacters("a\u061Cb")).toBe(true);
+  expect(hasInvisibleCharacters("a\u206Ab\u206F")).toBe(true);
   expect(hasInvisibleCharacters("Plain text, accents é and emoji 🙂.")).toBe(false);
 }
 
