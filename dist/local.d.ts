@@ -9,6 +9,7 @@ export declare const DEEPEST_RULE_FOLDER = 8;
 export declare const MOST_RULE_ENTRIES = 1000;
 /**
  * Scans the agent configuration and instruction files of a local folder with the same file rules as the API scan.
- * Nothing is run, and symbolic links are never followed.
+ * Nothing is run. A symbolic link is read only when it leads to a file inside the folder, and the file is checked
+ * under the path of the link, which is the path the agent reads.
  */
 export declare function scanDirectory(folder: string): Promise<Finding[]>;
