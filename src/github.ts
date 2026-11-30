@@ -189,10 +189,10 @@ function readCharacterCode(character: string): number {
   return character.charCodeAt(0);
 }
 
-/** Reads a small text file at a commit and returns its text, or undefined when the file is missing or is a symbolic link. */
-export async function getFileText(client: GitHubClient, fullName: string, path: string, sha: string): Promise<string | undefined> {
+/** Reads a base64 text answer of the API, and returns undefined when it has no content or is missing. */
+async function getBase64Text(client: GitHubClient, url: string): Promise<string | undefined> {
   try {
-    const file = await client.getJson<{ content?: string }>(`/repos/${fullName}/contents/${encodeURI(path)}?ref=${sha}`);
+    const file = await client.getJson<{ content?: string }>(url);
     if (typeof file.content !== "string") {
       return undefined;
     }
@@ -204,6 +204,16 @@ export async function getFileText(client: GitHubClient, fullName: string, path: 
     }
     throw error;
   }
+}
+
+/** Reads a small text file at a commit and returns its text, or undefined when the file is missing or is a symbolic link. */
+export async function getFileText(client: GitHubClient, fullName: string, path: string, sha: string): Promise<string | undefined> {
+  return getBase64Text(client, `/repos/${fullName}/contents/${encodeURI(path)}?ref=${sha}`);
+}
+
+/** Reads a blob by its id and returns its text, which for a symbolic link is the path of its target. */
+export async function getBlobText(client: GitHubClient, fullName: string, sha: string): Promise<string | undefined> {
+  return getBase64Text(client, `/repos/${fullName}/git/blobs/${sha}`);
 }
 
 /** Reads one commit of a repository. */
