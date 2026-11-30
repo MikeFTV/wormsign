@@ -58,7 +58,7 @@ The package is not on npm yet: these commands run the build committed in this re
 - **Every branch**: up to 20 branches per repository by default (`--max-branches <n>` or `--max-branches=<n>`), each commit read once.
 - **Rate limits handled**: when GitHub asks to wait less than 5 minutes, wormsign waits and retries; otherwise it
   stops with the reset time and the fix. Large accounts are read page by page.
-- **Links in a local folder**: with `--path`, a symbolic link to a file or folder inside the scanned folder is read and checked under the link's path, because that is the path the agent reads; a link that leaves the folder is never read.
+- **Links in a local folder**: with `--path`, a symbolic link to a file or folder inside the scanned folder is read and checked under the link's path, because that is the path the agent reads; a link that leaves the folder is never read. The scan of a GitHub repository does the same for a link to a folder at an agent folder (`.claude`, `.cursor/rules`, `.vscode`...): the files below its target are read and checked under the link's path.
 - **Zero dependencies**, Node.js 20 or later, colored output on a terminal (`NO_COLOR` is respected).
 
 ## How it works

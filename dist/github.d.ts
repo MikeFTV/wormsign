@@ -27,5 +27,7 @@ export declare function getTree(client: GitHubClient, fullName: string, sha: str
 export declare function decodeBase64Text(content: string): string;
 /** Reads a small text file at a commit and returns its text, or undefined when the file is missing or is a symbolic link. */
 export declare function getFileText(client: GitHubClient, fullName: string, path: string, sha: string): Promise<string | undefined>;
+/** Reads a blob by its id and returns its text, which for a symbolic link is the path of its target. */
+export declare function getBlobText(client: GitHubClient, fullName: string, sha: string): Promise<string | undefined>;
 /** Reads one commit of a repository. */
 export declare function getCommit(client: GitHubClient, fullName: string, sha: string): Promise<CommitInfo>;

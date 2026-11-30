@@ -1,5 +1,7 @@
-import { getCommit, getFileText, getTree, listBranches, type GitHubClient } from "./github.js";
+import { posix } from "node:path";
+import { getBlobText, getCommit, getFileText, getTree, listBranches, type GitHubClient } from "./github.js";
 import {
+  AGENT_FOLDERS,
   BACKDATED_DAYS,
   HOOK_FILES,
   CLAUDE_SETTINGS_FILES,
@@ -148,12 +150,62 @@ function createLargeScriptFinding(this: Place, entry: TreeEntry): Finding {
   return createFinding(RULES.largeScript, { ...this, path: entry.path }, message);
 }
 
+/** The git mode of a symbolic link. */
+const LINK_MODE = "120000";
+
+/** The most links to a folder that are resolved in one tree, so that a tree full of links does not cost a request each. */
+export const MOST_FOLDER_LINKS = 20;
+
+/** Tells whether a tree entry is a symbolic link at a folder where agents read, such as `.claude`. */
+function isAgentFolderLink(entry: TreeEntry): entry is TreeEntry & { sha: string } {
+  return entry.mode === LINK_MODE && entry.sha !== undefined && AGENT_FOLDERS.has(entry.path);
+}
+
+/** Returns the folder that a link points to, as a path inside the repository, or undefined when it leaves the repository. */
+function resolveLinkTarget(linkPath: string, target: string): string | undefined {
+  const resolved = posix.normalize(posix.join(posix.dirname(linkPath), target));
+  const leavesRepository = target.startsWith("/") || resolved === ".." || resolved.startsWith("../");
+  return leavesRepository ? undefined : resolved;
+}
+
+/** Lists, under the path of one link, the files of the tree that lie below the folder it points to. */
+async function listFilesBelowLink(client: GitHubClient, fullName: string, tree: TreeEntry[], link: TreeEntry & { sha: string }): Promise<TreeEntry[]> {
+  const target = await getBlobText(client, fullName, link.sha);
+  if (target === undefined) {
+    return [];
+  }
+  const targetFolder = resolveLinkTarget(link.path, target.trim());
+  if (targetFolder === undefined) {
+    return [];
+  }
+  return tree.filter(isBelow.bind(undefined, `${targetFolder}/`)).map(createLinkedEntry.bind(undefined, link.path, targetFolder));
+}
+
+/** Tells whether a tree entry is below a folder, given the folder path with its closing slash. */
+function isBelow(folderPrefix: string, entry: TreeEntry): boolean {
+  return entry.type === "blob" && entry.path.startsWith(folderPrefix);
+}
+
+/** Builds the entry of a file as the agent sees it under a link, which is read from where the file really is. */
+function createLinkedEntry(linkPath: string, targetFolder: string, entry: TreeEntry): TreeEntry {
+  return { ...entry, path: linkPath + entry.path.slice(targetFolder.length), sourcePath: entry.sourcePath ?? entry.path };
+}
+
+/** Adds to the tree the files that lie below the links to a folder at an agent folder, under the path the agent reads. */
+async function addFilesBelowFolderLinks(client: GitHubClient, fullName: string, tree: TreeEntry[]): Promise<TreeEntry[]> {
+  const added: TreeEntry[] = [];
+  for (const link of tree.filter(isAgentFolderLink).slice(0, MOST_FOLDER_LINKS)) {
+    added.push(...(await listFilesBelowLink(client, fullName, tree, link)));
+  }
+  return [...tree, ...added];
+}
+
 /** Reads and checks every configuration and instruction file of a tree. */
 async function checkTreeFiles(client: GitHubClient, tree: TreeEntry[], place: BranchPlace): Promise<Finding[]> {
   const findings: Finding[] = [];
   const filesToRead = tree.filter(mustReadFile);
   for (const entry of filesToRead) {
-    const text = await getFileText(client, place.repository, entry.path, place.commit);
+    const text = await getFileText(client, place.repository, entry.sourcePath ?? entry.path, place.commit);
     if (text !== undefined) {
       findings.push(...checkFileText(entry.path, text, place));
     }
@@ -186,7 +238,8 @@ function isAutorunFinding(finding: Finding): boolean {
 /** Scans the head of one branch of a repository. */
 async function scanBranch(client: GitHubClient, repository: RepositoryInfo, branch: BranchInfo): Promise<Finding[]> {
   const place: BranchPlace = { repository: repository.full_name, branch: branch.name, commit: branch.commit.sha };
-  const tree = await getTree(client, repository.full_name, branch.commit.sha);
+  const plainTree = await getTree(client, repository.full_name, branch.commit.sha);
+  const tree = await addFilesBelowFolderLinks(client, repository.full_name, plainTree);
   const findings = checkLargeScripts(tree, place);
   findings.push(...(await checkTreeFiles(client, tree, place)));
   const hasAutorun = findings.some(isAutorunFinding);

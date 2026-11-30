@@ -92,6 +92,8 @@ export declare const MCP_FILES: Set<string>;
 export declare const MCP_TOML_FILES: Set<string>;
 /** The file where VS Code and its forks read tasks. */
 export declare const TASKS_FILE = ".vscode/tasks.json";
+/** The folders that agents and editors read from, where a symbolic link to another folder hides what is below it. */
+export declare const AGENT_FOLDERS: Set<string>;
 /** Tells whether a path is an instruction file: at the root, in `.claude/`, or as a Cursor, Claude or Copilot rule. */
 export declare function isInstructionFile(path: string): boolean;
 /** Turns the JSON that VS Code accepts (a byte order mark, comments, trailing commas) into strict JSON, leaving strings as they are. */

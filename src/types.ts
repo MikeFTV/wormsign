@@ -39,6 +39,12 @@ export interface TreeEntry {
   path: string;
   type: string;
   size?: number;
+  /** The git mode, `120000` for a symbolic link. */
+  mode?: string;
+  /** The id of the blob, which holds the target path of a symbolic link. */
+  sha?: string;
+  /** For a file listed below a link to a folder: the path where the file really is, which is read in place of `path`. */
+  sourcePath?: string;
 }
 
 /** The part of a commit that the scanner reads. */

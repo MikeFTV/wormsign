@@ -44,6 +44,8 @@ export const MCP_FILES = new Set([".mcp.json", ".cursor/mcp.json", ".vscode/mcp.
 export const MCP_TOML_FILES = new Set([".codex/config.toml"]);
 /** The file where VS Code and its forks read tasks. */
 export const TASKS_FILE = ".vscode/tasks.json";
+/** The folders that agents and editors read from, where a symbolic link to another folder hides what is below it. */
+export const AGENT_FOLDERS = new Set([".claude", ".claude/rules", ".cursor", ".cursor/rules", ".gemini", ".codex", ".roo", ".vscode", ".github", ".github/instructions"]);
 /** Tells whether a path is an instruction file: at the root, in `.claude/`, or as a Cursor, Claude or Copilot rule. */
 export function isInstructionFile(path) {
     const isCursorRule = path.startsWith(".cursor/rules/");
