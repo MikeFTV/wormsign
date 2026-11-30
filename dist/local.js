@@ -1,5 +1,5 @@
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { basename, join, resolve, sep } from "node:path";
 import { HOOK_FILES, INSTRUCTION_FILES, isInstructionFile, MCP_FILES, MCP_TOML_FILES, TASKS_FILE } from "./rules.js";
 import { checkFileText, createUnreadFileFinding } from "./scanner.js";
 /** The branch name written in findings that come from a local folder, which has no branch. */
@@ -14,23 +14,22 @@ function listFixedPaths() {
     return [...allPaths];
 }
 /**
- * Reads a file as text when it is a regular file of a reasonable size, reached without any symbolic link,
- * and returns undefined otherwise.
+ * Follows the links of a path and returns the real path of the file it leads to, or undefined when nothing is there
+ * or when the file is outside the folder, so that the scan never reads a file that the folder does not hold.
  */
-async function readRegularFile(fullPath) {
-    try {
-        const realPath = await realpath(fullPath);
-        const information = await lstat(fullPath);
-        const isReachedWithoutLink = realPath === fullPath;
-        const isReadable = isReachedWithoutLink && information.isFile() && information.size <= LARGEST_LOCAL_FILE_BYTES;
-        if (!isReadable) {
-            return undefined;
-        }
-        return await readFile(fullPath, "utf8");
-    }
-    catch {
+async function resolveInsideFolder(folder, fullPath) {
+    const realPath = await realpath(fullPath).catch(returnUndefined);
+    if (realPath === undefined) {
         return undefined;
     }
+    const isInside = realPath.startsWith(folder + sep);
+    return isInside ? realPath : undefined;
+}
+/** Reads a file as text when it is a regular file of a reasonable size, and returns undefined otherwise. */
+async function readRegularFile(realPath) {
+    const information = await lstat(realPath).catch(returnUndefined);
+    const isReadable = information?.isFile() === true && information.size <= LARGEST_LOCAL_FILE_BYTES;
+    return isReadable ? readFile(realPath, "utf8").catch(returnUndefined) : undefined;
 }
 /** Returns the size of a regular file that is larger than the reading limit, and undefined for any other file or a missing one. */
 async function findOversizedFileSize(fullPath) {
@@ -91,7 +90,8 @@ function returnUndefined() {
 }
 /**
  * Scans the agent configuration and instruction files of a local folder with the same file rules as the API scan.
- * Nothing is run, and symbolic links are never followed.
+ * Nothing is run. A symbolic link is read only when it leads to a file inside the folder, and the file is checked
+ * under the path of the link, which is the path the agent reads.
  */
 export async function scanDirectory(folder) {
     const absoluteFolder = await checkFolder(folder);
@@ -100,13 +100,16 @@ export async function scanDirectory(folder) {
     const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
     const findings = [];
     for (const path of paths) {
-        const fullPath = join(absoluteFolder, path);
-        const text = await readRegularFile(fullPath);
+        const realPath = await resolveInsideFolder(absoluteFolder, join(absoluteFolder, path));
+        if (realPath === undefined) {
+            continue;
+        }
+        const text = await readRegularFile(realPath);
         if (text !== undefined) {
             findings.push(...checkFileText(path, text, place));
             continue;
         }
-        const oversizedSize = await findOversizedFileSize(fullPath);
+        const oversizedSize = await findOversizedFileSize(realPath);
         if (oversizedSize !== undefined) {
             findings.push(createUnreadFileFinding(path, oversizedSize, place));
         }
