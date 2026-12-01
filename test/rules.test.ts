@@ -220,7 +220,11 @@ function detectsInvisibleCharacters(): void {
   expect(hasInvisibleCharacters("a\u2068b")).toBe(true);
   expect(hasInvisibleCharacters("a\u061Cb")).toBe(true);
   expect(hasInvisibleCharacters("a\u206Ab\u206F")).toBe(true);
+  for (const character of ["\u034F", "\u115F", "\u1160", "\u17B4", "\u17B5", "\u180B", "\u180E", "\u180F", "\u3164", "\uFFA0", "\u{E0100}", "\u{E01EF}"]) {
+    expect(hasInvisibleCharacters(`a${character}b`), character.codePointAt(0)?.toString(16)).toBe(true);
+  }
   expect(hasInvisibleCharacters("Plain text, accents é and emoji 🙂.")).toBe(false);
+  expect(hasInvisibleCharacters("Soft\u00ADhyphen, emoji \u2764\uFE0F, Hangul \uD55C\uAE00, Khmer \u1780, Mongolian \u1820.")).toBe(false);
 }
 
 /** Checks that phrases telling the agent to skip the user are found. */
