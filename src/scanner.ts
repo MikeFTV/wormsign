@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import { getBlobText, getCommit, getFileText, getTree, listBranches, type GitHubClient } from "./github.js";
 import {
   AGENT_FOLDERS,
@@ -165,9 +164,20 @@ function isAgentFolderLink(entry: TreeEntry): entry is TreeEntry & { sha: string
   return entry.mode === LINK_MODE && entry.sha !== undefined && AGENT_FOLDERS.has(entry.path);
 }
 
+/** Adds one segment of a path to the segments already resolved: a dot or nothing is skipped, two dots go up one folder. */
+function addSegment(resolved: string[], segment: string): string[] {
+  if (segment === "" || segment === ".") {
+    return resolved;
+  }
+  const goesUp = segment === ".." && resolved.length > 0 && resolved.at(-1) !== "..";
+  return goesUp ? resolved.slice(0, -1) : [...resolved, segment];
+}
+
 /** Returns the folder that a link points to, as a path inside the repository, or undefined when it leaves the repository. */
 function resolveLinkTarget(linkPath: string, target: string): string | undefined {
-  const resolved = posix.normalize(posix.join(posix.dirname(linkPath), target));
+  const folderOfTheLink = linkPath.split("/").slice(0, -1);
+  const segments = [...folderOfTheLink, ...target.split("/")];
+  const resolved = segments.reduce<string[]>(addSegment, []).join("/");
   const leavesRepository = target.startsWith("/") || resolved === ".." || resolved.startsWith("../");
   return leavesRepository ? undefined : resolved;
 }
