@@ -1,7 +1,7 @@
 # wormsign
 
 [![CI](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/wormsign)](https://www.npmjs.com/package/wormsign)
+[![npm](https://img.shields.io/npm/v/%40mikeftv%2Fwormsign)](https://www.npmjs.com/package/@mikeftv/wormsign)
 ![Coverage 100%, enforced by CI](https://img.shields.io/badge/coverage-100%25%20enforced-brightgreen)
 ![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -10,7 +10,7 @@
 GitHub API only. Nothing is cloned, nothing is run.**
 
 ```sh
-npx wormsign <user | organization | owner/repo>
+npx @mikeftv/wormsign <user | organization | owner/repo>
 ```
 
 ![wormsign finds a Miasma infection in a repository named in a public SafeDep report](docs/demo.gif)
@@ -36,15 +36,16 @@ which branches, carry the worm, and is it back?**
 ## Install and run
 
 ```sh
-npx wormsign my-org                               # no install, no configuration
-GITHUB_TOKEN=$(gh auth token) npx wormsign my-org # 5,000 requests per hour instead of 60
-npx wormsign owner/repo                           # check one repository BEFORE you clone it
-npx wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
-npx wormsign my-org --json                        # for scripts
-npx wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
+npx @mikeftv/wormsign my-org                               # no install, no configuration
+GITHUB_TOKEN=$(gh auth token) npx @mikeftv/wormsign my-org # 5,000 requests per hour instead of 60
+npx @mikeftv/wormsign owner/repo                           # check one repository BEFORE you clone it
+npx @mikeftv/wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
+npx @mikeftv/wormsign my-org --json                        # for scripts
+npx @mikeftv/wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
 ```
 
-Requires Node.js 20 or later. `pnpm dlx wormsign` works the same way.
+Requires Node.js 20 or later. `pnpm dlx @mikeftv/wormsign` works the same way. Installed globally
+(`npm install -g @mikeftv/wormsign`), the command is `wormsign`.
 
 | Exit code | Meaning |
 |---|---|
