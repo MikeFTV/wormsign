@@ -11,7 +11,7 @@ export interface ScanResult {
     findings: Finding[];
     scannedRepositories: number;
 }
-/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. */
+/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. A name of one or two dots is refused: it is a path segment, not a repository. */
 export declare function checkTarget(target: string): string;
 /** Scans one repository (owner/name) or every active repository of a user or an organization, through the API only. */
 export declare function scan(target: string, options?: ScanOptions): Promise<ScanResult>;

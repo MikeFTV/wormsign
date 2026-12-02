@@ -5,8 +5,8 @@ export { DEFAULT_MAX_BRANCHES, scanRepository } from "./scanner.js";
 export { RULES } from "./rules.js";
 export { DEEPEST_RULE_FOLDER, LARGEST_LOCAL_FILE_BYTES, LOCAL_BRANCH, MOST_RULE_ENTRIES, scanDirectory } from "./local.js";
 export { countAffectedRepositories, formatJson, formatMarkdown, formatSarif, formatSummary, formatText, isWormSign, RESPONSE_STEPS } from "./report.js";
-const TARGET_PATTERN = /^[A-Za-z0-9-]+(?:\/[A-Za-z0-9._-]+)?$/u;
-/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. */
+const TARGET_PATTERN = /^[A-Za-z0-9-]+(?:\/(?!\.{1,2}$)[A-Za-z0-9._-]+)?$/u;
+/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. A name of one or two dots is refused: it is a path segment, not a repository. */
 export function checkTarget(target) {
     const trimmed = target.trim();
     if (!TARGET_PATTERN.test(trimmed)) {
