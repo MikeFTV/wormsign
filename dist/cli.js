@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { formatJson, formatSarif, formatText, isWormSign, scan, scanDirectory } from "./index.js";
 /** The version printed in reports, kept equal to the one in package.json. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 /** The exit code when no finding was found. */
 export const EXIT_CLEAN = 0;
 /** The exit code when at least one worm sign (critical or high) was found; notes to review alone keep 0. */

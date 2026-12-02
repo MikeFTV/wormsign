@@ -5,7 +5,7 @@ import { formatJson, formatSarif, formatText, isWormSign, scan, scanDirectory } 
 import type { ScanOptions, ScanResult } from "./index.js";
 
 /** The version printed in reports, kept equal to the one in package.json. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 /** The exit code when no finding was found. */
 export const EXIT_CLEAN = 0;
