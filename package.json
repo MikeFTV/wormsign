@@ -1,6 +1,6 @@
 {
-  "name": "wormsign",
-  "version": "1.0.1",
+  "name": "@mikeftv/wormsign",
+  "version": "1.0.2",
   "description": "Find agent worms (Miasma, Mini Shai-Hulud) in a GitHub account or organization through the API only: autorun agent hooks, folderOpen tasks, hidden payloads, backdated commits and exfiltration repositories.",
   "type": "module",
   "main": "./dist/index.js",

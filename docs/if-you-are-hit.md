@@ -36,7 +36,7 @@ If one of them exists, reinstall the computer. Cleaning by hand often leaves a w
 
 ## 4. Clean the repositories
 
-1. Run `npx wormsign <your-account>` again and list every repository
+1. Run `npx @mikeftv/wormsign <your-account>` again and list every repository
    **and every branch** it reports. Worms arm feature branches too; a branch that nobody uses is still cloned by others.
 2. Remove the files with a normal commit on each branch. Do not rewrite history before step 3 is done.
 3. Delete the exfiltration repositories (random names such as `smart-workers-48213`, description `project-utils`,
