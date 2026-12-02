@@ -1,7 +1,6 @@
 # wormsign
 
 [![CI](https://github.com/nukoe-labs/wormsign/actions/workflows/ci.yml/badge.svg)](https://github.com/nukoe-labs/wormsign/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/wormsign)](https://www.npmjs.com/package/wormsign)
 ![Coverage 100%, enforced by CI](https://img.shields.io/badge/coverage-100%25%20enforced-brightgreen)
 ![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -11,7 +10,6 @@ GitHub API only. Nothing is cloned, nothing is run.**
 
 ```sh
 pnpm dlx github:nukoe-labs/wormsign <user | organization | owner/repo>
-# or: npx github:nukoe-labs/wormsign <user | organization | owner/repo>
 ```
 
 ![wormsign finds a Miasma infection in a repository named in a public SafeDep report](docs/demo.gif)
@@ -45,7 +43,8 @@ pnpm dlx github:nukoe-labs/wormsign my-org --json                        # for s
 pnpm dlx github:nukoe-labs/wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
 ```
 
-Without pnpm, `npx` works the same way: `npx github:nukoe-labs/wormsign my-org`.
+Use pnpm until wormsign is on the npm registry: `npx github:nukoe-labs/wormsign` fails with npm 10 and npm 12
+refuses packages fetched from git.
 
 The package is not on npm yet: these commands run the build committed in this repository (`dist/`).
 
@@ -196,7 +195,7 @@ configuration files are downloaded.
 **Why not clone and scan?** Cloning writes the worm to your disk, where an editor or agent can run it by mistake. The
 API lets you check a repository before it ever reaches your computer.
 
-**Why Node.js?** `pnpm dlx` or `npx` runs it everywhere without installation, the same code runs in a browser, and it has zero
+**Why Node.js?** `pnpm dlx` runs it everywhere without installation, the same code runs in a browser, and it has zero
 runtime dependencies to audit.
 
 **What about GitLab or Bitbucket?** Not yet. A pull request that adds another API behind the same rules is welcome.
