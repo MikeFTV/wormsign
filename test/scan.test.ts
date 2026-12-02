@@ -145,6 +145,11 @@ function refusesInvalidTargets(): void {
   expect(checkTarget("nukoe-labs/wormsign")).toBe("nukoe-labs/wormsign");
   expect(checkTarget.bind(undefined, "../etc/passwd")).toThrow(RangeError);
   expect(checkTarget.bind(undefined, "a/b/c")).toThrow(RangeError);
+  expect(checkTarget.bind(undefined, "owner/.")).toThrow(RangeError);
+  expect(checkTarget.bind(undefined, "owner/..")).toThrow(RangeError);
+  expect(checkTarget("owner/.github")).toBe("owner/.github");
+  expect(checkTarget("owner/a..b")).toBe("owner/a..b");
+  expect(checkTarget("owner/...")).toBe("owner/...");
 }
 
 /** Checks that configuration files without any command give no finding, and that long commands are cut. */

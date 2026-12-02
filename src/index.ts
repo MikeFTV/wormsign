@@ -16,9 +16,9 @@ export interface ScanResult {
   scannedRepositories: number;
 }
 
-const TARGET_PATTERN = /^[A-Za-z0-9-]+(?:\/[A-Za-z0-9._-]+)?$/u;
+const TARGET_PATTERN = /^[A-Za-z0-9-]+(?:\/(?!\.{1,2}$)[A-Za-z0-9._-]+)?$/u;
 
-/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. */
+/** Checks that a target is a GitHub owner or an owner/name repository, and returns it trimmed. A name of one or two dots is refused: it is a path segment, not a repository. */
 export function checkTarget(target: string): string {
   const trimmed = target.trim();
   if (!TARGET_PATTERN.test(trimmed)) {
