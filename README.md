@@ -1,6 +1,6 @@
 # wormsign
 
-[![CI](https://github.com/nukoe-labs/wormsign/actions/workflows/ci.yml/badge.svg)](https://github.com/nukoe-labs/wormsign/actions/workflows/ci.yml)
+[![CI](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml)
 ![Coverage 100%, enforced by CI](https://img.shields.io/badge/coverage-100%25%20enforced-brightgreen)
 ![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -9,7 +9,7 @@
 GitHub API only. Nothing is cloned, nothing is run.**
 
 ```sh
-pnpm dlx github:nukoe-labs/wormsign <user | organization | owner/repo>
+pnpm dlx github:MikeFTV/wormsign <user | organization | owner/repo>
 ```
 
 ![wormsign finds a Miasma infection in a repository named in a public SafeDep report](docs/demo.gif)
@@ -35,15 +35,15 @@ which branches, carry the worm, and is it back?**
 ## Install and run
 
 ```sh
-pnpm dlx github:nukoe-labs/wormsign my-org                               # no install, no configuration
-GITHUB_TOKEN=$(gh auth token) pnpm dlx github:nukoe-labs/wormsign my-org # 5,000 requests per hour instead of 60
-pnpm dlx github:nukoe-labs/wormsign owner/repo                           # check one repository BEFORE you clone it
-pnpm dlx github:nukoe-labs/wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
-pnpm dlx github:nukoe-labs/wormsign my-org --json                        # for scripts
-pnpm dlx github:nukoe-labs/wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
+pnpm dlx github:MikeFTV/wormsign my-org                               # no install, no configuration
+GITHUB_TOKEN=$(gh auth token) pnpm dlx github:MikeFTV/wormsign my-org # 5,000 requests per hour instead of 60
+pnpm dlx github:MikeFTV/wormsign owner/repo                           # check one repository BEFORE you clone it
+pnpm dlx github:MikeFTV/wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
+pnpm dlx github:MikeFTV/wormsign my-org --json                        # for scripts
+pnpm dlx github:MikeFTV/wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
 ```
 
-Use pnpm until wormsign is on the npm registry: `npx github:nukoe-labs/wormsign` fails with npm 10 and npm 12
+Use pnpm until wormsign is on the npm registry: `npx github:MikeFTV/wormsign` fails with npm 10 and npm 12
 refuses packages fetched from git.
 
 The package is not on npm yet: these commands run the build committed in this repository (`dist/`).
@@ -133,7 +133,7 @@ jobs:
       contents: read
       security-events: write # only for the SARIF upload
     steps:
-      - uses: nukoe-labs/wormsign@v1 # or pin the commit SHA of a release
+      - uses: MikeFTV/wormsign@v1 # or pin the commit SHA of a release
         with:
           target: ${{ github.repository_owner }}
           sarif: "true"
@@ -207,7 +207,7 @@ token first.
 
 New worm variants appear every few weeks; adding one is usually one line with its public source and takes less than
 an hour: [docs/adding-a-worm.md](docs/adding-a-worm.md). Issues labeled
-[good first issue](https://github.com/nukoe-labs/wormsign/labels/good%20first%20issue) are a good start. See
+[good first issue](https://github.com/MikeFTV/wormsign/labels/good%20first%20issue) are a good start. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report a vulnerability in wormsign
 privately, as described in [SECURITY.md](SECURITY.md).
 
