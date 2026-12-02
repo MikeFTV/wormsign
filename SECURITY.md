@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability in wormsign
 
-Please use [GitHub private vulnerability reporting](https://github.com/nukoe-labs/wormsign/security/advisories/new).
+Please use [GitHub private vulnerability reporting](https://github.com/MikeFTV/wormsign/security/advisories/new).
 Do not open a public issue. You will get an answer within 3 working days.
 
 Examples: a crafted repository that makes wormsign crash, hang, or hide a finding; a token leaked in the output.

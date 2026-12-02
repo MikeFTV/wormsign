@@ -47,7 +47,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nukoe-labs/wormsign.git"
+    "url": "git+https://github.com/MikeFTV/wormsign.git"
   },
   "engines": {
     "node": ">=20"
