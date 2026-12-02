@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability in wormsign
-    url: https://github.com/nukoe-labs/wormsign/security/advisories/new
+    url: https://github.com/MikeFTV/wormsign/security/advisories/new
     about: Please report vulnerabilities privately.
   - name: Questions and ideas
-    url: https://github.com/nukoe-labs/wormsign/discussions
+    url: https://github.com/MikeFTV/wormsign/discussions
     about: Ask and discuss in GitHub Discussions.
   - name: My account is infected
-    url: https://github.com/nukoe-labs/wormsign/blob/main/docs/if-you-are-hit.md
+    url: https://github.com/MikeFTV/wormsign/blob/main/docs/if-you-are-hit.md
     about: Follow this guide, in this order.
