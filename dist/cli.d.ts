@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import type { ScanOptions, ScanResult } from "./index.js";
 /** The version printed in reports, kept equal to the one in package.json. */
-export declare const VERSION = "1.0.2";
+export declare const VERSION = "1.0.3";
 /** The exit code when no finding was found. */
 export declare const EXIT_CLEAN = 0;
 /** The exit code when at least one worm sign (critical or high) was found; notes to review alone keep 0. */
