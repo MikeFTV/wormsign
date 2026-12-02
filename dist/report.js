@@ -1,8 +1,8 @@
 import { RULES } from "./rules.js";
 /** The address of the documentation of the rules. */
-export const RULES_URL = "https://github.com/nukoe-labs/wormsign#rules";
+export const RULES_URL = "https://github.com/MikeFTV/wormsign#rules";
 /** The address of the full guide for victims. */
-export const GUIDE_URL = "https://github.com/nukoe-labs/wormsign/blob/main/docs/if-you-are-hit.md";
+export const GUIDE_URL = "https://github.com/MikeFTV/wormsign/blob/main/docs/if-you-are-hit.md";
 const SARIF_LEVELS = { critical: "error", high: "error", medium: "warning" };
 /** The steps to follow, in this order, when a worm finding is confirmed. */
 export const RESPONSE_STEPS = [

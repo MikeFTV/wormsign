@@ -1,6 +1,6 @@
 name: wormsign scan
 description: Find agent worms (Miasma, Mini Shai-Hulud) in a GitHub account, organization or repository, through the API only.
-author: nukoe-labs
+author: MikeFTV
 branding:
   icon: shield
   color: red

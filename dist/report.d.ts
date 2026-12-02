@@ -1,8 +1,8 @@
 import type { Finding } from "./types.js";
 /** The address of the documentation of the rules. */
-export declare const RULES_URL = "https://github.com/nukoe-labs/wormsign#rules";
+export declare const RULES_URL = "https://github.com/MikeFTV/wormsign#rules";
 /** The address of the full guide for victims. */
-export declare const GUIDE_URL = "https://github.com/nukoe-labs/wormsign/blob/main/docs/if-you-are-hit.md";
+export declare const GUIDE_URL = "https://github.com/MikeFTV/wormsign/blob/main/docs/if-you-are-hit.md";
 /** The steps to follow, in this order, when a worm finding is confirmed. */
 export declare const RESPONSE_STEPS: string[];
 /** Tells whether a finding is a sign of a worm (critical or high), and not a note for a human to review. */

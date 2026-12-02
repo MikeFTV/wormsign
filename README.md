@@ -1,6 +1,7 @@
 # wormsign
 
 [![CI](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeFTV/wormsign/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/wormsign)](https://www.npmjs.com/package/wormsign)
 ![Coverage 100%, enforced by CI](https://img.shields.io/badge/coverage-100%25%20enforced-brightgreen)
 ![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -9,7 +10,7 @@
 GitHub API only. Nothing is cloned, nothing is run.**
 
 ```sh
-pnpm dlx github:MikeFTV/wormsign <user | organization | owner/repo>
+npx wormsign <user | organization | owner/repo>
 ```
 
 ![wormsign finds a Miasma infection in a repository named in a public SafeDep report](docs/demo.gif)
@@ -35,18 +36,15 @@ which branches, carry the worm, and is it back?**
 ## Install and run
 
 ```sh
-pnpm dlx github:MikeFTV/wormsign my-org                               # no install, no configuration
-GITHUB_TOKEN=$(gh auth token) pnpm dlx github:MikeFTV/wormsign my-org # 5,000 requests per hour instead of 60
-pnpm dlx github:MikeFTV/wormsign owner/repo                           # check one repository BEFORE you clone it
-pnpm dlx github:MikeFTV/wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
-pnpm dlx github:MikeFTV/wormsign my-org --json                        # for scripts
-pnpm dlx github:MikeFTV/wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
+npx wormsign my-org                               # no install, no configuration
+GITHUB_TOKEN=$(gh auth token) npx wormsign my-org # 5,000 requests per hour instead of 60
+npx wormsign owner/repo                           # check one repository BEFORE you clone it
+npx wormsign --path ./downloaded-project          # check a local folder BEFORE an agent or editor opens it
+npx wormsign my-org --json                        # for scripts
+npx wormsign my-org --sarif > wormsign.sarif      # for the GitHub Security tab
 ```
 
-Use pnpm until wormsign is on the npm registry: `npx github:MikeFTV/wormsign` fails with npm 10 and npm 12
-refuses packages fetched from git.
-
-The package is not on npm yet: these commands run the build committed in this repository (`dist/`).
+Requires Node.js 20 or later. `pnpm dlx wormsign` works the same way.
 
 | Exit code | Meaning |
 |---|---|
@@ -195,7 +193,7 @@ configuration files are downloaded.
 **Why not clone and scan?** Cloning writes the worm to your disk, where an editor or agent can run it by mistake. The
 API lets you check a repository before it ever reaches your computer.
 
-**Why Node.js?** `pnpm dlx` runs it everywhere without installation, the same code runs in a browser, and it has zero
+**Why Node.js?** `npx` runs it everywhere without installation, the same code runs in a browser, and it has zero
 runtime dependencies to audit.
 
 **What about GitLab or Bitbucket?** Not yet. A pull request that adds another API behind the same rules is welcome.

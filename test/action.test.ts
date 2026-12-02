@@ -93,7 +93,7 @@ function writesTheReports(): void {
   expect(formatText([NOTE], 1)).toContain("These notes are not worm signs");
   expect(formatText([HOOK], 1, true)).toContain("\u001B[31m[HIGH]\u001B[0m");
   expect(formatText([], 1, true)).toContain("\u001B[32mNo sign of an agent worm was found.\u001B[0m");
-  expect(formatText([HOOK], 1)).toContain("Full guide: https://github.com/nukoe-labs/wormsign/blob/main/docs/if-you-are-hit.md");
+  expect(formatText([HOOK], 1)).toContain("Full guide: https://github.com/MikeFTV/wormsign/blob/main/docs/if-you-are-hit.md");
 }
 
 /** Checks that the entry point runs the real action and sets the exit code. */
