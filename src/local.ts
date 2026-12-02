@@ -20,6 +20,63 @@ function listFixedPaths(): string[] {
   return [...allPaths];
 }
 
+/** The names found in each folder read so far, by path relative to the scanned folder, so that no folder is read twice. */
+type FolderNames = Map<string, string[]>;
+
+/** Returns the names in one folder, or nothing when it cannot be read. */
+async function readFolderNames(folder: string, relativeFolder: string, known: FolderNames): Promise<string[]> {
+  const cached = known.get(relativeFolder);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const names = await readdir(join(folder, relativeFolder)).catch(returnNoNames);
+  known.set(relativeFolder, names);
+  return names;
+}
+
+/** Returns no names, used when a folder does not exist or cannot be read. */
+function returnNoNames(): string[] {
+  return [];
+}
+
+/**
+ * Returns the paths below the folder that name a known path whatever the case of its letters, as written on disk:
+ * on a case-sensitive file system `.vscode/Tasks.json` is a different file from `.vscode/tasks.json`, yet macOS and
+ * Windows open it as the same one.
+ */
+async function findCasedPaths(folder: string, knownPath: string, known: FolderNames): Promise<string[]> {
+  let prefixes = [""];
+  for (const segment of knownPath.split("/")) {
+    const next: string[] = [];
+    for (const prefix of prefixes) {
+      const names = await readFolderNames(folder, prefix, known);
+      const matching = names.filter(hasSameLetters.bind(undefined, segment.toLowerCase()));
+      next.push(...matching.map(joinPath.bind(undefined, prefix)));
+    }
+    prefixes = next;
+  }
+  return prefixes;
+}
+
+/** Tells whether a name is the given lower case name written with other letter cases. */
+function hasSameLetters(lowerCaseName: string, name: string): boolean {
+  return name.toLowerCase() === lowerCaseName;
+}
+
+/** Joins a folder path and a name, without a leading slash for the scanned folder itself. */
+function joinPath(prefix: string, name: string): string {
+  return prefix === "" ? name : `${prefix}/${name}`;
+}
+
+/** Lists the paths that exist below the folder for each known path, whatever the case of their letters. */
+async function listCasedPaths(folder: string, knownPaths: string[], known: FolderNames): Promise<string[]> {
+  const found: string[] = [];
+  for (const knownPath of knownPaths) {
+    found.push(...(await findCasedPaths(folder, knownPath, known)));
+  }
+  return found;
+}
+
 /**
  * Follows the links of a path and returns the real path of the file it leads to, or undefined when nothing is there
  * or when the file is outside the folder, so that the scan never reads a file that the folder does not hold.
@@ -54,9 +111,9 @@ export const DEEPEST_RULE_FOLDER = 8;
 export const MOST_RULE_ENTRIES = 1000;
 
 /** Lists the rule files of the folder, in each rules folder and in the folders below it, never through a link. */
-async function listRulePaths(folder: string): Promise<string[]> {
+async function listRulePaths(folder: string, known: FolderNames): Promise<string[]> {
   const found: string[] = [];
-  for (const ruleFolder of RULE_FOLDERS) {
+  for (const ruleFolder of await listCasedPaths(folder, RULE_FOLDERS, known)) {
     await walkRuleFolder(folder, ruleFolder, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
   }
   return found.filter(isInstructionFile);
@@ -118,8 +175,10 @@ function returnUndefined(): undefined {
  */
 export async function scanDirectory(folder: string): Promise<Finding[]> {
   const absoluteFolder = await checkFolder(folder);
-  const rulePaths = await listRulePaths(absoluteFolder);
-  const paths = [...listFixedPaths(), ...rulePaths];
+  const known: FolderNames = new Map();
+  const fixedPaths = await listCasedPaths(absoluteFolder, listFixedPaths(), known);
+  const rulePaths = await listRulePaths(absoluteFolder, known);
+  const paths = [...fixedPaths, ...rulePaths];
   const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
   const findings: Finding[] = [];
   for (const path of paths) {
