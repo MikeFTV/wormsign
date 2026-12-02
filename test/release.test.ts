@@ -45,3 +45,12 @@ function readFirstGroup(match: RegExpMatchArray): string {
 }
 
 it("release workflow signs and uploads the packed tarball", signsAndUploadsThePackedTarball);
+
+/** Checks that the release publishes through the registry's trust in this workflow, with no stored token. */
+function publishesWithoutAStoredToken(): void {
+  const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+  expect(workflow).toContain("id-token: write");
+  expect(workflow).not.toContain("secrets.");
+}
+
+it("release workflow publishes without a stored npm token", publishesWithoutAStoredToken);
