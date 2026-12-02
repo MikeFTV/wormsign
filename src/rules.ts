@@ -63,15 +63,29 @@ export const MCP_TOML_FILES = new Set([".codex/config.toml"]);
 /** The file where VS Code and its forks read tasks. */
 export const TASKS_FILE = ".vscode/tasks.json";
 
+/** The same file as a set, to compare a path with it whatever the case of its letters. */
+export const TASKS_FILES = new Set([TASKS_FILE]);
+
 /** The folders that agents and editors read from, where a symbolic link to another folder hides what is below it. */
 export const AGENT_FOLDERS = new Set([".claude", ".claude/rules", ".cursor", ".cursor/rules", ".gemini", ".codex", ".roo", ".vscode", ".github", ".github/instructions"]);
 
-/** Tells whether a path is an instruction file: at the root, in `.claude/`, or as a Cursor, Claude or Copilot rule. */
+/** Tells whether a path is one of the files, whatever the case of its letters: macOS and Windows open a case variant as the same file. */
+export function isNamedLike(files: Set<string>, path: string): boolean {
+  return [...files].some(hasSameLetters.bind(undefined, path.toLowerCase()));
+}
+
+/** Tells whether a file name written in lower case is the lower case of another. */
+function hasSameLetters(lowerCasePath: string, file: string): boolean {
+  return file.toLowerCase() === lowerCasePath;
+}
+
+/** Tells whether a path is an instruction file: at the root, in `.claude/`, or as a Cursor, Claude or Copilot rule, whatever the case of its letters. */
 export function isInstructionFile(path: string): boolean {
-  const isCursorRule = path.startsWith(".cursor/rules/");
-  const isClaudeRule = path.startsWith(".claude/rules/") && path.endsWith(".md");
-  const isCopilotRule = path.startsWith(".github/instructions/") && path.endsWith(".instructions.md");
-  return INSTRUCTION_FILES.has(path) || isCursorRule || isClaudeRule || isCopilotRule;
+  const lowerCasePath = path.toLowerCase();
+  const isCursorRule = lowerCasePath.startsWith(".cursor/rules/");
+  const isClaudeRule = lowerCasePath.startsWith(".claude/rules/") && lowerCasePath.endsWith(".md");
+  const isCopilotRule = lowerCasePath.startsWith(".github/instructions/") && lowerCasePath.endsWith(".instructions.md");
+  return isNamedLike(INSTRUCTION_FILES, path) || isCursorRule || isClaudeRule || isCopilotRule;
 }
 
 /** Returns the index after the string that opens at the given quote, or the end of the text when it never closes. */

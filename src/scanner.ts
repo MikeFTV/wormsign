@@ -8,7 +8,8 @@ import {
   MCP_FILES,
   MCP_TOML_FILES,
   RULES,
-  TASKS_FILE,
+  TASKS_FILES,
+  isNamedLike,
   daysBeforePush,
   findApiRedirects,
   findFolderOpenTasks,
@@ -74,25 +75,25 @@ function quoteOne(item: string): string {
 export function checkFileText(path: string, text: string, place: Place): Finding[] {
   const filePlace = { ...place, path };
   const findings: Finding[] = [];
-  if (HOOK_FILES.has(path)) {
+  if (isNamedLike(HOOK_FILES, path)) {
     const hookCommands = findHookCommands(text);
     const payloadHooks = hookCommands.sessionStart.filter(isPayloadCommand);
     const otherHooks = [...hookCommands.sessionStart.filter(isOrdinaryCommand), ...hookCommands.otherEvents];
     findings.push(...checkCommands(RULES.agentHook, payloadHooks, filePlace));
     findings.push(...checkCommands(RULES.toolHook, otherHooks, filePlace));
   }
-  if (CLAUDE_SETTINGS_FILES.has(path)) {
+  if (isNamedLike(CLAUDE_SETTINGS_FILES, path)) {
     findings.push(...checkCommands(RULES.apiRedirect, findApiRedirects(text), filePlace));
   }
-  if (path === TASKS_FILE) {
+  if (isNamedLike(TASKS_FILES, path)) {
     const tasks = findFolderOpenTasks(text);
     findings.push(...checkCommands(RULES.folderOpenTask, tasks.filter(isPayloadCommand), filePlace));
     findings.push(...checkCommands(RULES.folderOpenCommand, tasks.filter(isOrdinaryCommand), filePlace));
   }
-  if (MCP_FILES.has(path)) {
+  if (isNamedLike(MCP_FILES, path)) {
     findings.push(...checkCommands(RULES.mcpServer, findMcpCommands(text), filePlace));
   }
-  if (MCP_TOML_FILES.has(path)) {
+  if (isNamedLike(MCP_TOML_FILES, path)) {
     findings.push(...checkCommands(RULES.mcpServer, findMcpTomlCommands(text), filePlace));
   }
   if (isInstructionFile(path)) {
@@ -134,7 +135,10 @@ function checkInstructionText(text: string, place: Place): Finding[] {
 /** Tells whether the text of this file must be read to check it. */
 function mustReadFile(entry: TreeEntry): boolean {
   const isConfiguration =
-    HOOK_FILES.has(entry.path) || MCP_FILES.has(entry.path) || MCP_TOML_FILES.has(entry.path) || entry.path === TASKS_FILE;
+    isNamedLike(HOOK_FILES, entry.path) ||
+    isNamedLike(MCP_FILES, entry.path) ||
+    isNamedLike(MCP_TOML_FILES, entry.path) ||
+    isNamedLike(TASKS_FILES, entry.path);
   return entry.type === "blob" && (isConfiguration || isInstructionFile(entry.path));
 }
 
