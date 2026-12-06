@@ -85,7 +85,10 @@ export function isInstructionFile(path: string): boolean {
   const isCursorRule = lowerCasePath.startsWith(".cursor/rules/");
   const isClaudeRule = lowerCasePath.startsWith(".claude/rules/") && lowerCasePath.endsWith(".md");
   const isCopilotRule = lowerCasePath.startsWith(".github/instructions/") && lowerCasePath.endsWith(".instructions.md");
-  return isNamedLike(INSTRUCTION_FILES, path) || isCursorRule || isClaudeRule || isCopilotRule;
+  const isClaudeCommand = lowerCasePath.startsWith(".claude/commands/") && lowerCasePath.endsWith(".md");
+  const isClaudeAgent = lowerCasePath.startsWith(".claude/agents/") && lowerCasePath.endsWith(".md");
+  const isClaudeSkill = lowerCasePath.startsWith(".claude/skills/") && lowerCasePath.endsWith("/skill.md");
+  return isNamedLike(INSTRUCTION_FILES, path) || isCursorRule || isClaudeRule || isCopilotRule || isClaudeCommand || isClaudeAgent || isClaudeSkill;
 }
 
 /** Returns the index after the string that opens at the given quote, or the end of the text when it never closes. */
