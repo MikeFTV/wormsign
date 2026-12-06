@@ -202,10 +202,10 @@ function knowsInstructionFiles(): void {
   expect(isInstructionFile("CLAUDE.md")).toBe(true);
   expect(isInstructionFile(".cursor/rules/setup.mdc")).toBe(true);
   expect(isInstructionFile("docs/CLAUDE.md")).toBe(false);
-  for (const path of [".claude/CLAUDE.md", "CLAUDE.local.md", ".claude/rules/style.md", ".claude/rules/web/api.md", ".github/instructions/ts.instructions.md"]) {
+  for (const path of [".claude/CLAUDE.md", "CLAUDE.local.md", ".claude/rules/style.md", ".claude/rules/web/api.md", ".github/instructions/ts.instructions.md", ".claude/commands/deploy.md", ".claude/commands/team/deploy.md", ".claude/agents/review.md", ".claude/skills/pdf/SKILL.md", ".Claude/Skills/pdf/skill.md"]) {
     expect(isInstructionFile(path), path).toBe(true);
   }
-  for (const path of [".claude/rules/notes.txt", ".claude/rules", ".github/instructions/ts.md", ".github/instructions/readme.instructions.md.bak", "docs/.claude/CLAUDE.md"]) {
+  for (const path of [".claude/commands/deploy.txt", ".claude/agents/review.json", ".claude/skills/pdf/helper.md", ".claude/skills/SKILL.md.bak", "docs/.claude/commands/a.md", ".claude/rules/notes.txt", ".claude/rules", ".github/instructions/ts.md", ".github/instructions/readme.instructions.md.bak", "docs/.claude/CLAUDE.md"]) {
     expect(isInstructionFile(path), path).toBe(false);
   }
 }

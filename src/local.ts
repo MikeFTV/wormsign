@@ -12,7 +12,7 @@ export const LOCAL_BRANCH = "working tree";
 export const LARGEST_LOCAL_FILE_BYTES = 1_000_000;
 
 /** The folders where Cursor, Claude Code and Copilot read their rule files. */
-const RULE_FOLDERS = [".cursor/rules", ".claude/rules", ".github/instructions"];
+const RULE_FOLDERS = [".cursor/rules", ".claude/rules", ".github/instructions", ".claude/commands", ".claude/agents", ".claude/skills"];
 
 /** Lists the paths, relative to the folder, of every agent configuration and instruction file that the rules read. */
 function listFixedPaths(): string[] {
