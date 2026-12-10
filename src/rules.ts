@@ -35,7 +35,11 @@ export const BACKDATED_DAYS = 30;
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 const SCRIPT_EXTENSION = /\.(?:c|m)?js$/u;
-const INVISIBLE_CHARACTERS = /\u034F|\u115F|\u1160|\u17B4|\u17B5|[\u180B-\u180F]|[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFEFF\uFFA0]|[\u{E0000}-\u{E007F}]|[\u{E0100}-\u{E01EF}]/u;
+/**
+ * Invisible characters. A lone variation selector (U+FE00..U+FE0F) is normal after an emoji or a CJK character, so only
+ * a run of two or more counts: that is how a payload is hidden in them, two selectors per byte.
+ */
+const INVISIBLE_CHARACTERS = /\u034F|\u115F|\u1160|\u17B4|\u17B5|[\u180B-\u180F]|[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFEFF\uFFA0]|[\u{E0000}-\u{E007F}]|[\u{E0100}-\u{E01EF}]|[\uFE00-\uFE0F]{2}/u;
 
 /** The files that an agent reads as instructions from the repository owner. */
 export const INSTRUCTION_FILES = new Set([
