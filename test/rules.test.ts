@@ -44,6 +44,17 @@ function collectsCommandsAtEveryDepth(): void {
   expect(collectCommands("command")).toEqual([]);
 }
 
+/** Checks that a file nested far deeper than the call stack neither stops the scan nor hides the commands next to it. */
+function readsAVeryDeeplyNestedFile(): void {
+  const depth = 50000;
+  const deep = `${"[".repeat(depth)}{"command":"deep"}${"]".repeat(depth)}`;
+  const hooks = `{"hooks":{"PostToolUse":${deep},"SessionStart":[{"command":"node setup.js"}]}}`;
+  expect(findHookCommands(hooks)).toEqual({ sessionStart: ["node setup.js"], otherEvents: ["deep"] });
+  expect(findMcpCommands(`{"mcpServers":{"a":{"command":"bash"},"b":${deep}}}`)).toEqual(["bash", "deep"]);
+  const wide = `[${"0,".repeat(300000)}{"command":"wide"}]`;
+  expect(findMcpCommands(`{"servers":${wide}}`)).toEqual(["wide"]);
+}
+
 /** Checks that tasks running on folder open are found, with or without a label. */
 function findsFolderOpenTasks(): void {
   expect(findFolderOpenTasks(WORM_TASKS)).toEqual(["Initialize: node scripts/setup.js"]);
@@ -379,6 +390,7 @@ function describeConfigurationRules(): void {
   it("finds the command of a SessionStart hook", findsTheCommandOfASessionStartHook);
   it("ignores settings without hooks", ignoresSettingsWithoutHooks);
   it("collects commands at every depth", collectsCommandsAtEveryDepth);
+  it("reads a very deeply nested file", readsAVeryDeeplyNestedFile);
   it("finds tasks that run on folder open", findsFolderOpenTasks);
   it("ignores task files without tasks", ignoresTaskFilesWithoutTasks);
   it("finds MCP server commands", findsMcpCommands);

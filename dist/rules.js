@@ -165,18 +165,27 @@ function parseJsonWithExtras(text) {
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-/** Collects every "command" string found anywhere inside a JSON value. */
-export function collectCommands(value) {
-    if (typeof value === "string" || value === null || typeof value !== "object") {
-        return [];
+/** Adds the entries of an object or array to a stack, the first entry on top, one at a time so a wide array cannot overflow. */
+function pushEntries(stack, container) {
+    for (const entry of Object.entries(container).reverse()) {
+        stack.push(entry);
     }
+}
+/**
+ * Collects every "command" string found anywhere inside a JSON value, in reading order. It walks with its own stack, not
+ * by calling itself, so that a file nested deeper than the call stack cannot stop the scan.
+ */
+export function collectCommands(value) {
     const commands = [];
-    for (const [key, child] of Object.entries(value)) {
+    const pending = [["", value]];
+    for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+        const [key, child] = next;
         if (key === "command" && typeof child === "string") {
             commands.push(child);
-            continue;
         }
-        commands.push(...collectCommands(child));
+        else if (typeof child === "object" && child !== null) {
+            pushEntries(pending, child);
+        }
     }
     return commands;
 }
