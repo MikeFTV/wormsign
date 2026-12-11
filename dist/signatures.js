@@ -45,7 +45,7 @@ export const SETUP_SCRIPT = /^(?:(?:scripts|\.github)\/)?(?:(?:setup|init)\.(?:c
 /** The commands that start a worm payload: a setup or init script, or a script downloaded and piped into a shell. */
 export const PAYLOAD_COMMANDS = [
     { value: /(?:^|[\s"'/\\])(?:setup|init)\.(?:c|m)?js\b/u, worm: "Miasma, Mini Shai-Hulud", source: BITDEFENDER },
-    { value: /\b(?:curl|wget)\b[^|]*\|\s*(?:(?:\S*\/)?(?:(?:sudo|doas|env)\s+(?:(?:-\S+(?:\s+\w+)?|\w+=\S*)\s+)*|(?:command|exec)\s+))*(?:\S*\/)?(?:ba|z|da|k|a)?sh\b/u, worm: "Miasma", source: SAFEDEP_MIASMA },
+    { value: /\b(?:curl|wget)\b[^|]*\|\s*(?:(?:\S*\/)?(?:(?:sudo|doas|env)\s+(?:(?:-\S+(?:\s+\w+)?|\w+=\S*)\s+)*|(?:command|exec|nohup|time(?:\s+-p)?)\s+))*(?:\S*\/)?(?:ba|z|da|k|a)?sh\b/u, worm: "Miasma", source: SAFEDEP_MIASMA },
     { value: /\b(?:ba|z|da|k|a)?sh\b[^;&|]*<\(\s*(?:curl|wget)\b/u, worm: "Miasma", source: SAFEDEP_MIASMA },
     { value: /\b(?:(?:ba|z|da|k|a)?sh\s+-c|eval)\s+["']?\$\(\s*(?:curl|wget)\b/u, worm: "Miasma", source: SAFEDEP_MIASMA },
 ];
