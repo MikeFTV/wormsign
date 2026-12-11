@@ -107,7 +107,10 @@ export declare function stripJsonExtras(text: string): string;
  * VS Code also reads a byte order mark, comments and trailing commas in its files, so a file that uses them is read too.
  */
 export declare function parseJson(text: string): unknown;
-/** Collects every "command" string found anywhere inside a JSON value. */
+/**
+ * Collects every "command" string found anywhere inside a JSON value, in reading order. It walks with its own stack, not
+ * by calling itself, so that a file nested deeper than the call stack cannot stop the scan.
+ */
 export declare function collectCommands(value: unknown): string[];
 /** The commands of the agent hooks, split between the start of a session and the other agent events. */
 export interface HookCommands {
