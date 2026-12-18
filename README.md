@@ -13,7 +13,7 @@ GitHub API only. Nothing is cloned, nothing is run.**
 npx @mikeftv/wormsign --help
 ```
 
-To scan one repository, use `owner/repo`. To scan an entire account, use a username or organization name.
+To scan one repository, use `owner/repo`. To scan public repositories, use a username or organization name.
 
 ```sh
 npx @mikeftv/wormsign MikeFTV/wormsign
