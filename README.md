@@ -10,7 +10,13 @@
 GitHub API only. Nothing is cloned, nothing is run.**
 
 ```sh
-npx @mikeftv/wormsign <user | organization | owner/repo>
+npx @mikeftv/wormsign --help
+```
+
+To scan one repository, use `owner/repo`. To scan active public repositories, use a username or organization name.
+
+```sh
+npx @mikeftv/wormsign MikeFTV/wormsign
 ```
 
 ![wormsign finds a Miasma infection in a repository named in a public SafeDep report](docs/demo.gif)
