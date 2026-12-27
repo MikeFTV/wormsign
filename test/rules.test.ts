@@ -258,6 +258,14 @@ function flagsOnlyLargeScriptsInPayloadPlaces(): void {
   expect(isLargeScript({ path: "scripts/setup.js", type: "tree" })).toBe(false);
 }
 
+/** Checks that a setup script whose name changes case is still a payload place, and that a nested one is not. */
+function flagsLargeSetupScriptsWhoseNameChangesCase(): void {
+  expect(isLargeScript({ path: ".github/INIT.JS", type: "blob", size: 600_000 })).toBe(true);
+  expect(isLargeScript({ path: "Scripts/Init.PS1", type: "blob", size: 600_000 })).toBe(true);
+  expect(isLargeScript({ path: "Setup.Mjs", type: "blob", size: 2_000 })).toBe(false);
+  expect(isLargeScript({ path: "src/INIT.JS", type: "blob", size: 600_000 })).toBe(false);
+}
+
 /** Checks that a case variant of an agent folder holds payloads too, as the agent reads it, and that other folders stay out. */
 function flagsLargeScriptsInCaseVariantsOfAgentFolders(): void {
   expect(isLargeScript({ path: ".Claude/payload.js", type: "blob", size: 600_000 })).toBe(true);
@@ -443,6 +451,7 @@ function describeInstructionRules(): void {
 function describeTreeCommitAndRepositoryRules(): void {
   it("flags only large scripts in payload places", flagsOnlyLargeScriptsInPayloadPlaces);
   it("flags large scripts in case variants of agent folders", flagsLargeScriptsInCaseVariantsOfAgentFolders);
+  it("flags large setup scripts whose name changes case", flagsLargeSetupScriptsWhoseNameChangesCase);
   it("flags the Miasma PowerShell payload", flagsTheMiasmaPowerShellPayload);
   it("knows worm markers", knowsWormMarkers);
   it("knows drop descriptions", knowsDropDescriptions);

@@ -206,6 +206,15 @@ async function reportsALargeScriptInALocalFolder(): Promise<void> {
   expect(findings[0]).toMatchObject({ severity: "high", branch: LOCAL_BRANCH });
 }
 
+/** Checks that a setup script whose name changes case is reported, as the agent still runs it, and that a nested one is not. */
+async function reportsALargeSetupScriptWhoseNameChangesCase(): Promise<void> {
+  await writeProjectFile(".github/INIT.JS", "a".repeat(600_000));
+  await writeProjectFile("Setup.Js", "a".repeat(600_000));
+  await writeProjectFile("src/INIT.JS", "a".repeat(600_000));
+  const findings = await scanDirectory(folder);
+  expect(findings.map(readPath).sort()).toEqual([".github/INIT.JS", "Setup.Js"]);
+}
+
 /** Checks that a large script in a case variant of an agent folder is reported once, and that a small one or one in another folder is not. */
 async function reportsALargeScriptInACaseVariantOfAnAgentFolder(): Promise<void> {
   await writeProjectFile(".Claude/payload.js", "a".repeat(600_000));
@@ -334,6 +343,7 @@ function describeTheLocalScan(): void {
   it("reads a file at the limit and reports a link to a large file", readsAFileAtTheLimitAndReportsALinkToALargeFile);
   it("reports a large script in a local folder", reportsALargeScriptInALocalFolder);
   it("reports a large script in a case variant of an agent folder", reportsALargeScriptInACaseVariantOfAnAgentFolder);
+  it("reports a large setup script whose name changes case", reportsALargeSetupScriptWhoseNameChangesCase);
   it("does not count a link to a large script", doesNotCountALinkToALargeScript);
   it("refuses a path that is not a folder", refusesAPathThatIsNotAFolder);
   it("reads --path on the command line and refuses it with a target or without a folder", readsPathOnTheCommandLineAndRefusesItWithATargetOrWithoutAFolder);
