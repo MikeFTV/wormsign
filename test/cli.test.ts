@@ -83,6 +83,20 @@ function readsAFolderWhoseNameStartsWithADash(): void {
   expect(parseArguments(["--path", "./-name", "--json"])).toEqual({ target: "", format: "json", path: "./-name" });
 }
 
+/** Checks that --max-branches, which only the GitHub scan reads, is refused with --path instead of ignored. */
+async function refusesGithubOptionsWithPath(): Promise<void> {
+  const message = "--max-branches only applies to a GitHub owner or repository, not to --path.";
+  expect(parseArguments.bind(undefined, ["--path", "/tmp/x", "--max-branches", "1"])).toThrow(message);
+  expect(parseArguments.bind(undefined, ["--max-branches=1", "--path=/tmp/x"])).toThrow(message);
+  expect(parseArguments(["--path", "/tmp/x"])).toEqual({ target: "", format: "text", path: "/tmp/x" });
+  expect(parseArguments(["octo", "--max-branches", "1"])).toEqual({ target: "octo", format: "text", maxBranches: 1 });
+  const output = createRecordedOutput();
+  expect(await run(["--path", "/tmp/x", "--max-branches", "1"], {}, output)).toBe(EXIT_ERROR);
+  expect(output.errors[0]).toContain(message);
+  expect(output.errors[0]).toContain("Usage: wormsign");
+  expect(output.written).toEqual([]);
+}
+
 /** Checks that the token comes from GITHUB_TOKEN, then GH_TOKEN, and that nothing is set without one. */
 function buildsScanOptionsFromTheEnvironment(): void {
   const commandLine = { target: "a", format: "text" as const, maxBranches: 3 };
@@ -213,6 +227,7 @@ function describeCommandLine(): void {
   it("refuses wrong command lines", refusesWrongCommandLines);
   it("reads a folder whose name starts with a dash", readsAFolderWhoseNameStartsWithADash);
   it("reads options written with an equal sign", readsOptionsWrittenWithAnEqualSign);
+  it("refuses GitHub options with --path", refusesGithubOptionsWithPath);
   it("builds scan options from the environment", buildsScanOptionsFromTheEnvironment);
   it("writes the three formats", writesTheThreeFormats);
   it("writes medium findings as warnings", writesMediumFindingsAsWarnings);

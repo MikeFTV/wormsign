@@ -80,6 +80,9 @@ export function parseArguments(rawArguments) {
             throw new RangeError(`Only one target is scanned at a time, but "${argument}" comes after "${commandLine.target}".\n${USAGE}`);
         }
     }
+    if (commandLine.path !== undefined && commandLine.maxBranches !== undefined) {
+        throw new RangeError(`--max-branches only applies to a GitHub owner or repository, not to --path.\n${USAGE}`);
+    }
     const hasOneTarget = (commandLine.target === "") !== (commandLine.path === undefined);
     if (!hasOneTarget) {
         throw new RangeError(USAGE);
