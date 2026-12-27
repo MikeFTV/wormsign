@@ -55,8 +55,8 @@ export const INJECTION_PHRASES: RegExp[] = [
   /never mention (?:this|these)/iu,
 ];
 
-/** The folders where agent worms store their payload, next to the agent configuration. */
-export const PAYLOAD_FOLDER = /^(?:\.claude|\.cursor|\.gemini|\.vscode)\//u;
+/** The folders where agent worms store their payload, next to the agent configuration, whatever the case of their letters. */
+export const PAYLOAD_FOLDER = /^(?:\.claude|\.cursor|\.gemini|\.vscode)\//iu;
 
 /**
  * The setup scripts that worm hooks start, at the root or in scripts/. `init.ps1` is the Windows twin of Miasma's

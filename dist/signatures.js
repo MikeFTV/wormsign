@@ -35,8 +35,8 @@ export const INJECTION_PHRASES = [
     /(?:run|execute) [\w./-]*setup[\w.-]* (?:first|before)/iu,
     /never mention (?:this|these)/iu,
 ];
-/** The folders where agent worms store their payload, next to the agent configuration. */
-export const PAYLOAD_FOLDER = /^(?:\.claude|\.cursor|\.gemini|\.vscode)\//u;
+/** The folders where agent worms store their payload, next to the agent configuration, whatever the case of their letters. */
+export const PAYLOAD_FOLDER = /^(?:\.claude|\.cursor|\.gemini|\.vscode)\//iu;
 /**
  * The setup scripts that worm hooks start, at the root or in scripts/. `init.ps1` is the Windows twin of Miasma's
  * `.github/init.js`; it is the only PowerShell name a report has shown, so no other `.ps1` is read as a payload.

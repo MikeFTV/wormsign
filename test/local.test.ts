@@ -206,6 +206,16 @@ async function reportsALargeScriptInALocalFolder(): Promise<void> {
   expect(findings[0]).toMatchObject({ severity: "high", branch: LOCAL_BRANCH });
 }
 
+/** Checks that a large script in a case variant of an agent folder is reported once, and that a small one or one in another folder is not. */
+async function reportsALargeScriptInACaseVariantOfAnAgentFolder(): Promise<void> {
+  await writeProjectFile(".Claude/payload.js", "a".repeat(600_000));
+  await writeProjectFile(".Claude/small.js", "a");
+  await writeProjectFile("src/Setup.js", "a".repeat(600_000));
+  const findings = await scanDirectory(folder);
+  expect(findings.map(readRule)).toEqual(["WS004"]);
+  expect(findings.map(readPath)).toEqual([".Claude/payload.js"]);
+}
+
 /** Checks that a link named like a setup script is not counted as a large script. */
 async function doesNotCountALinkToALargeScript(): Promise<void> {
   await writeFile(join(outside, "big.js"), "a".repeat(500_000));
@@ -323,6 +333,7 @@ function describeTheLocalScan(): void {
   it("reports a file that is larger than the reading limit", reportsAFileThatIsLargerThanTheReadingLimit);
   it("reads a file at the limit and reports a link to a large file", readsAFileAtTheLimitAndReportsALinkToALargeFile);
   it("reports a large script in a local folder", reportsALargeScriptInALocalFolder);
+  it("reports a large script in a case variant of an agent folder", reportsALargeScriptInACaseVariantOfAnAgentFolder);
   it("does not count a link to a large script", doesNotCountALinkToALargeScript);
   it("refuses a path that is not a folder", refusesAPathThatIsNotAFolder);
   it("reads --path on the command line and refuses it with a target or without a folder", readsPathOnTheCommandLineAndRefusesItWithATargetOrWithoutAFolder);

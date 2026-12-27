@@ -25,7 +25,7 @@ export declare const DROP_NAMES: Signature<RegExp>[];
 export declare const SESSION_START_EVENTS: Set<string>;
 /** The phrases that tell an agent to skip the user or to hide what it does. */
 export declare const INJECTION_PHRASES: RegExp[];
-/** The folders where agent worms store their payload, next to the agent configuration. */
+/** The folders where agent worms store their payload, next to the agent configuration, whatever the case of their letters. */
 export declare const PAYLOAD_FOLDER: RegExp;
 /**
  * The setup scripts that worm hooks start, at the root or in scripts/. `init.ps1` is the Windows twin of Miasma's
