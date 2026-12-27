@@ -126,9 +126,9 @@ function returnNothing() {
 /** The folders whose scripts are checked for size: where agent and editor payloads hide, and where setup scripts live. */
 const SCRIPT_FOLDERS = [".claude", ".cursor", ".gemini", ".vscode", "scripts", ".github"];
 /** Lists the large scripts of the folder, as the API scan does, without following a link. */
-async function findLargeScripts(folder) {
+async function findLargeScripts(folder, known) {
     const found = [];
-    for (const scriptFolder of SCRIPT_FOLDERS) {
+    for (const scriptFolder of await listCasedPaths(folder, SCRIPT_FOLDERS, known)) {
         await walkRuleFolder(folder, scriptFolder, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
     }
     const names = await readdir(folder).catch(returnNoNames);
@@ -168,7 +168,7 @@ export async function scanDirectory(folder) {
     const paths = [...fixedPaths, ...rulePaths];
     const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
     const findings = [];
-    for (const script of await findLargeScripts(absoluteFolder)) {
+    for (const script of await findLargeScripts(absoluteFolder, known)) {
         findings.push(createLargeScriptFinding.call(place, script));
     }
     for (const path of paths) {

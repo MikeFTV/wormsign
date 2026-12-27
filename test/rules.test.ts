@@ -258,6 +258,14 @@ function flagsOnlyLargeScriptsInPayloadPlaces(): void {
   expect(isLargeScript({ path: "scripts/setup.js", type: "tree" })).toBe(false);
 }
 
+/** Checks that a case variant of an agent folder holds payloads too, as the agent reads it, and that other folders stay out. */
+function flagsLargeScriptsInCaseVariantsOfAgentFolders(): void {
+  expect(isLargeScript({ path: ".Claude/payload.js", type: "blob", size: 600_000 })).toBe(true);
+  expect(isLargeScript({ path: ".VSCode/deep/payload.cjs", type: "blob", size: 600_000 })).toBe(true);
+  expect(isLargeScript({ path: ".Claude/payload.js", type: "blob", size: 2_000 })).toBe(false);
+  expect(isLargeScript({ path: "src/Setup.js", type: "blob", size: 600_000 })).toBe(false);
+}
+
 /** Checks that the PowerShell twin of the payload is flagged by its known name, and no other .ps1 is. */
 function flagsTheMiasmaPowerShellPayload(): void {
   expect(isLargeScript({ path: ".github/init.ps1", type: "blob", size: 600_000 })).toBe(true);
@@ -434,6 +442,7 @@ function describeInstructionRules(): void {
 /** Groups the tests of the tree, commit and repository rules. */
 function describeTreeCommitAndRepositoryRules(): void {
   it("flags only large scripts in payload places", flagsOnlyLargeScriptsInPayloadPlaces);
+  it("flags large scripts in case variants of agent folders", flagsLargeScriptsInCaseVariantsOfAgentFolders);
   it("flags the Miasma PowerShell payload", flagsTheMiasmaPowerShellPayload);
   it("knows worm markers", knowsWormMarkers);
   it("knows drop descriptions", knowsDropDescriptions);

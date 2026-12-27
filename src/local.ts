@@ -157,9 +157,9 @@ function returnNothing(): Dirent[] {
 const SCRIPT_FOLDERS = [".claude", ".cursor", ".gemini", ".vscode", "scripts", ".github"];
 
 /** Lists the large scripts of the folder, as the API scan does, without following a link. */
-async function findLargeScripts(folder: string): Promise<TreeEntry[]> {
+async function findLargeScripts(folder: string, known: FolderNames): Promise<TreeEntry[]> {
   const found: string[] = [];
-  for (const scriptFolder of SCRIPT_FOLDERS) {
+  for (const scriptFolder of await listCasedPaths(folder, SCRIPT_FOLDERS, known)) {
     await walkRuleFolder(folder, scriptFolder, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
   }
   const names = await readdir(folder).catch(returnNoNames);
@@ -202,7 +202,7 @@ export async function scanDirectory(folder: string): Promise<Finding[]> {
   const paths = [...fixedPaths, ...rulePaths];
   const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
   const findings: Finding[] = [];
-  for (const script of await findLargeScripts(absoluteFolder)) {
+  for (const script of await findLargeScripts(absoluteFolder, known)) {
     findings.push(createLargeScriptFinding.call(place, script));
   }
   for (const path of paths) {
