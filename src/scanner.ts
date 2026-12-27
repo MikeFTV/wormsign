@@ -148,7 +148,7 @@ function checkLargeScripts(tree: TreeEntry[], place: Place): Finding[] {
 }
 
 /** Builds the finding of one large script, at the place given as this. */
-function createLargeScriptFinding(this: Place, entry: TreeEntry): Finding {
+export function createLargeScriptFinding(this: Place, entry: TreeEntry): Finding {
   const message = `${RULES.largeScript.title}: ${entry.size} bytes, a common shape for an obfuscated payload.`;
   return createFinding(RULES.largeScript, { ...this, path: entry.path }, message);
 }
