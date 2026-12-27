@@ -28,7 +28,7 @@ export declare const INJECTION_PHRASES: RegExp[];
 /** The folders where agent worms store their payload, next to the agent configuration, whatever the case of their letters. */
 export declare const PAYLOAD_FOLDER: RegExp;
 /**
- * The setup scripts that worm hooks start, at the root or in scripts/. `init.ps1` is the Windows twin of Miasma's
+ * The setup scripts that worm hooks start, at the root or in scripts/. Any case of the letters counts, as for the agent folders. `init.ps1` is the Windows twin of Miasma's
  * `.github/init.js`; it is the only PowerShell name a report has shown, so no other `.ps1` is read as a payload.
  */
 export declare const SETUP_SCRIPT: RegExp;
