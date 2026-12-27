@@ -1,7 +1,7 @@
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import { basename, join, resolve, sep } from "node:path";
-import { HOOK_FILES, INSTRUCTION_FILES, isInstructionFile, MCP_FILES, MCP_TOML_FILES, TASKS_FILE } from "./rules.js";
-import { checkFileText, createUnreadFileFinding } from "./scanner.js";
+import { HOOK_FILES, INSTRUCTION_FILES, isInstructionFile, isLargeScript, MCP_FILES, MCP_TOML_FILES, TASKS_FILE } from "./rules.js";
+import { checkFileText, createLargeScriptFinding, createUnreadFileFinding } from "./scanner.js";
 /** The branch name written in findings that come from a local folder, which has no branch. */
 export const LOCAL_BRANCH = "working tree";
 /** The largest file read, so that a huge file planted in the folder cannot exhaust the memory. */
@@ -123,6 +123,25 @@ function compareNames(left, right) {
 function returnNothing() {
     return [];
 }
+/** The folders whose scripts are checked for size: where agent and editor payloads hide, and where setup scripts live. */
+const SCRIPT_FOLDERS = [".claude", ".cursor", ".gemini", ".vscode", "scripts", ".github"];
+/** Lists the large scripts of the folder, as the API scan does, without following a link. */
+async function findLargeScripts(folder) {
+    const found = [];
+    for (const scriptFolder of SCRIPT_FOLDERS) {
+        await walkRuleFolder(folder, scriptFolder, 0, { found, entriesLeft: MOST_RULE_ENTRIES });
+    }
+    const names = await readdir(folder).catch(returnNoNames);
+    found.push(...names);
+    const entries = [];
+    for (const path of found) {
+        const information = await lstat(join(folder, path)).catch(returnUndefined);
+        if (information?.isFile() === true) {
+            entries.push({ path, type: "blob", size: information.size });
+        }
+    }
+    return entries.filter(isLargeScript);
+}
 /** Checks that the folder exists and is a real folder, and returns its absolute path without symbolic links. */
 async function checkFolder(folder) {
     const absoluteFolder = resolve(folder);
@@ -149,6 +168,9 @@ export async function scanDirectory(folder) {
     const paths = [...fixedPaths, ...rulePaths];
     const place = { repository: basename(absoluteFolder), branch: LOCAL_BRANCH };
     const findings = [];
+    for (const script of await findLargeScripts(absoluteFolder)) {
+        findings.push(createLargeScriptFinding.call(place, script));
+    }
     for (const path of paths) {
         const realPath = await resolveInsideFolder(absoluteFolder, join(absoluteFolder, path));
         if (realPath === undefined) {

@@ -189,6 +189,30 @@ async function reportsAFileThatIsLargerThanTheReadingLimit(): Promise<void> {
   expect(findings[0]?.message).toContain(`${hugeSettings.length} bytes`);
 }
 
+/** Checks that a script of 500 KB or more in a place where a payload hides is reported in a local folder, and that other files are not. */
+async function reportsALargeScriptInALocalFolder(): Promise<void> {
+  const large = "a".repeat(500_000);
+  for (const path of ["setup.js", "scripts/init.mjs", ".github/setup.js", ".claude/payload.js", ".vscode/deep/payload.cjs"]) {
+    await writeProjectFile(path, large);
+  }
+  await writeProjectFile("init.ps1", large);
+  await writeProjectFile("src/setup.js", large);
+  await writeProjectFile("setup.js.map", large);
+  await writeProjectFile("small/setup.js", "a");
+  await writeProjectFile(".claude/small.js", "a".repeat(499_999));
+  const findings = await scanDirectory(folder);
+  expect(findings.map(readRule)).toEqual(Array(6).fill("WS004"));
+  expect(findings.map(readPath).sort()).toEqual([".claude/payload.js", ".github/setup.js", ".vscode/deep/payload.cjs", "init.ps1", "scripts/init.mjs", "setup.js"]);
+  expect(findings[0]).toMatchObject({ severity: "high", branch: LOCAL_BRANCH });
+}
+
+/** Checks that a link named like a setup script is not counted as a large script. */
+async function doesNotCountALinkToALargeScript(): Promise<void> {
+  await writeFile(join(outside, "big.js"), "a".repeat(500_000));
+  await symlink(join(outside, "big.js"), join(folder, "setup.js"));
+  expect(await scanDirectory(folder)).toEqual([]);
+}
+
 /** Checks that a file exactly at the reading limit is read, and that a link to a large file of the folder is reported under the link's path. */
 async function readsAFileAtTheLimitAndReportsALinkToALargeFile(): Promise<void> {
   const padding = " ".repeat(LARGEST_LOCAL_FILE_BYTES - WORM_SETTINGS.length);
@@ -298,6 +322,8 @@ function describeTheLocalScan(): void {
   it("skips a link to the parent folder, a link to itself, a broken link and a folder", skipsALinkToTheParentFolderALinkToItselfABrokenLinkAndAFolder);
   it("reports a file that is larger than the reading limit", reportsAFileThatIsLargerThanTheReadingLimit);
   it("reads a file at the limit and reports a link to a large file", readsAFileAtTheLimitAndReportsALinkToALargeFile);
+  it("reports a large script in a local folder", reportsALargeScriptInALocalFolder);
+  it("does not count a link to a large script", doesNotCountALinkToALargeScript);
   it("refuses a path that is not a folder", refusesAPathThatIsNotAFolder);
   it("reads --path on the command line and refuses it with a target or without a folder", readsPathOnTheCommandLineAndRefusesItWithATargetOrWithoutAFolder);
   it("returns the findings exit code for a trapped folder and the clean code for a clean one", returnsTheFindingsExitCodeForATrappedFolderAndTheCleanCodeForACleanOne);
