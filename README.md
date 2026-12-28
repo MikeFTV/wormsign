@@ -166,7 +166,7 @@ The action runs the committed `dist/` folder on Node.js 24, with no `npm install
 ## Library
 
 ```ts
-import { scan, isWormSign } from "wormsign";
+import { scan, isWormSign } from "@mikeftv/wormsign";
 
 const { findings } = await scan("my-org", { token: process.env.GITHUB_TOKEN });
 const wormSigns = findings.filter(isWormSign);
